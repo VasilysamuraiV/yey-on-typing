@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Слепая печать - Тренажер</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .app {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .training-area {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        select, button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        select {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        button {
+            background: #4CAF50;
+            color: white;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .text-display {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 25px;
+            font-size: 18px;
+            line-height: 1.6;
+            min-height: 150px;
+            margin-bottom: 20px;
+        }
+
+        .current-char {
+            background: #4CAF50;
+            color: white;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+
+        .correct {
+            color: #4CAF50;
+        }
+
+        .incorrect {
+            color: #f44336;
+            text-decoration: underline;
+        }
+
+        .text-input {
+            width: 100%;
+            height: 120px;
+            padding: 20px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 18px;
+            font-family: inherit;
+            resize: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .user-profile {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            background: #4CAF50;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .keyboard {
+            background: #2c3e50;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .keyboard-row {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-bottom: 5px;
+        }
+
+        .key {
+            width: 40px;
+            height: 40px;
+            background: #34495e;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .key.active {
+            background: #4CAF50;
+            transform: scale(1.1);
+        }
+
+        .key.special {
+            background: #e74c3c;
+        }
+
+        .progress-section {
+            margin-top: 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #ecf0f1;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress {
+            height: 100%;
+            background: #4CAF50;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .history {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .history-item {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        @media (max-width: 768px) {
+            .app {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            select, button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Слепая печать</h1>
+            <p>Тренажер для обучения быстрой печати без подглядывания</p>
+        </div>
+
+        <div class="app">
+            <div class="training-area">
+                <div class="controls">
+                    <select id="topicSelect">
+                        <option value="random">Случайная тема</option>
+                        <option value="technology">Технологии</option>
+                        <option value="science">Наука</option>
+                        <option value="literature">Литература</option>
+                        <option value="business">Бизнес</option>
+                        <option value="sport">Спорт</option>
+                    </select>
+                    
+                    <select id="difficultySelect">
+                        <option value="easy">Легкий</option>
+                        <option value="medium" selected>Средний</option>
+                        <option value="hard">Сложный</option>
+                    </select>
+                    
+                    <button id="generateBtn">Сгенерировать текст</button>
+                    <button id="startBtn">Начать тренировку</button>
+                    <button id="resetBtn">Сбросить</button>
+                </div>
+
+                <div class="text-display" id="textDisplay">
+                    Нажмите "Сгенерировать текст" чтобы начать
+                </div>
+
+                <textarea 
+                    class="text-input" 
+                    id="textInput" 
+                    placeholder="Начните печатать здесь..." 
+                    disabled
+                ></textarea>
+
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="speedValue">0</div>
+                        <div class="stat-label">зн/мин</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="accuracyValue">100%</div>
+                        <div class="stat-label">Точность</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="timeValue">0:00</div>
+                        <div class="stat-label">Время</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="errorsValue">0</div>
+                        <div class="stat-label">Ошибки</div>
+                    </div>
+                </div>
+
+                <div class="keyboard">
+                    <div class="keyboard-row">
+                        <div class="key" data-key="ё">ё</div>
+                        <div class="key" data-key="1">1</div>
+                        <div class="key" data-key="2">2</div>
+                        <div class="key" data-key="3">3</div>
+                        <div class="key" data-key="4">4</div>
+                        <div class="key" data-key="5">5</div>
+                        <div class="key" data-key="6">6</div>
+                        <div class="key" data-key="7">7</div>
+                        <div class="key" data-key="8">8</div>
+                        <div class="key" data-key="9">9</div>
+                        <div class="key" data-key="0">0</div>
+                        <div class="key" data-key="-">-</div>
+                        <div class="key" data-key="=">=</div>
+                    </div>
+                    <div class="keyboard-row">
+                        <div class="key special" data-key="tab">Tab</div>
+                        <div class="key" data-key="й">й</div>
+                        <div class="key" data-key="ц">ц</div>
+                        <div class="key" data-key="у">у</div>
+                        <div class="key" data-key="к">к</div>
+                        <div class="key" data-key="е">е</div>
+                        <div class="key" data-key="н">н</div>
+                        <div class="key" data-key="г">г</div>
+                        <div class="key" data-key="ш">ш</div>
+                        <div class="key" data-key="щ">щ</div>
+                        <div class="key" data-key="з">з</div>
+                        <div class="key" data-key="х">х</div>
+                        <div class="key" data-key="ъ">ъ</div>
+                    </div>
+                    <div class="keyboard-row">
+                        <div class="key special" data-key="caps">Caps</div>
+                        <div class="key" data-key="ф">ф</div>
+                        <div class="key" data-key="ы">ы</div>
+                        <div class="key" data-key="в">в</div>
+                        <div class="key" data-key="а">а</div>
+                        <div class="key" data-key="п">п</div>
+                        <div class="key" data-key="р">р</div>
+                        <div class="key" data-key="о">о</div>
+                        <div class="key" data-key="л">л</div>
+                        <div class="key" data-key="д">д</div>
+                        <div class="key" data-key="ж">ж</div>
+                        <div class="key" data-key="э">э</div>
+                        <div class="key special" data-key="enter">Enter</div>
+                    </div>
+                    <div class="keyboard-row">
+                        <div class="key special" data-key="shift">Shift</div>
+                        <div class="key" data-key="я">я</div>
+                        <div class="key" data-key="ч">ч</div>
+                        <div class="key" data-key="с">с</div>
+                        <div class="key" data-key="м">м</div>
+                        <div class="key" data-key="и">и</div>
+                        <div class="key" data-key="т">т</div>
+                        <div class="key" data-key="ь">ь</div>
+                        <div class="key" data-key="б">б</div>
+                        <div class="key" data-key="ю">ю</div>
+                        <div class="key special" data-key="shift">Shift</div>
+                    </div>
+                    <div class="keyboard-row">
+                        <div class="key special" data-key="space" style="width: 300px;">Space</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="user-profile">
+                    <div class="avatar">У</div>
+                    <h3>Пользователь</h3>
+                    <p>Уровень: <strong>Начинающий</strong></p>
+                </div>
+
+                <div class="progress-section">
+                    <h4>Прогресс обучения</h4>
+                    <div class="progress-bar">
+                        <div class="progress" id="progressBar"></div>
+                    </div>
+                    <p>Изучено клавиш: <span id="learnedKeys">8</span>/33</p>
+                </div>
+
+                <div class="history">
+                    <h4>Последние результаты</h4>
+                    <div class="history-item">
+                        <span>Средняя скорость</span>
+                        <strong>245 зн/мин</strong>
+                    </div>
+                    <div class="history-item">
+                        <span>Лучшая точность</span>
+                        <strong>98.7%</strong>
+                    </div>
+                    <div class="history-item">
+                        <span>Всего тренировок</span>
+                        <strong>47</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class TypingTrainer {
+            constructor() {
+                this.texts = {
+                    technology: [
+                        "Программирование представляет собой увлекательный процесс создания компьютерных программ. Современные технологии позволяют разрабатывать сложные системы искусственного интеллекта, которые способны решать разнообразные задачи. Цифровая трансформация меняет все сферы человеческой деятельности, обеспечивая новые возможности для развития и инноваций.",
+                        "Компьютерные сети и интернет стали неотъемлемой частью повседневной жизни. Облачные вычисления предоставляют доступ к мощным ресурсам с любого устройства. Кибербезопасность играет crucial роль в защите данных и информационных систем от потенциальных угроз и атак.",
+                        "Мобильные приложения и веб-сервисы постоянно совершенствуются, предлагая пользователям улучшенный функционал. Виртуальная реальность и дополненная реальность открывают новые горизонты для образования, развлечений и бизнеса."
+                    ],
+                    science: [
+                        "Научные исследования являются основой технологического прогресса. Физика изучает фундаментальные законы природы, от квантовых явлений до космических масштабов. Химия анализирует свойства веществ и их превращения в различных условиях.",
+                        "Биология исследует живые организмы и их взаимодействие с окружающей средой. Генетика позволяет понять механизмы наследственности и изменчивости. Современная медицина активно развивается благодаря новым открытиям в области молекулярной биологии.",
+                        "Астрономия расширяет наши знания о Вселенной, изучая звёзды, галактики и космические явления. Математика предоставляет точный язык для описания закономерностей и решения сложных задач в различных научных дисциплинах."
+                    ],
+                    literature: [
+                        "Литературное творчество отражает многогранность человеческого опыта и эмоций. Классические произведения сохраняют свою актуальность на протяжении веков, затрагивая вечные темы любви, дружбы и поиска смысла жизни.",
+                        "Поэзия использует ритм и метафоры для передачи глубоких чувств и образов. Проза позволяет детально описывать характеры персонажей и сложные сюжетные линии. Современные авторы экспериментируют с формой и содержанием, создавая уникальные художественные миры.",
+                        "Критический анализ литературных произведений помогает понять их культурный и исторический контекст. Чтение развивает эмпатию, воображение и языковую грамотность, обогащая внутренний мир читателя."
+                    ],
+                    business: [
+                        "Современный бизнес требует стратегического планирования и эффективного управления ресурсами. Маркетинговые исследования помогают понять потребности целевой аудитории и адаптировать продукты соответственно.",
+                        "Финансовый анализ обеспечивает контроль над доходами и расходами компании. Управление персоналом направлено на создание продуктивной рабочей среды и развитие профессиональных навыков сотрудников.",
+                        "Инновации и цифровизация становятся ключевыми факторами конкурентного преимущества. Устойчивое развитие учитывает экологические и социальные аспекты бизнес-деятельности для долгосрочного успеха."
+                    ],
+                    sport: [
+                        "Регулярные физические упражнения укрепляют здоровье и улучшают общее самочувствие. Профессиональный спорт требует дисциплины, упорства и постоянного совершенствования технических навыков.",
+                        "Командные виды спорта развивают cooperation и взаимопонимание между игроками. Индивидуальные дисциплины позволяют сосредоточиться на личном прогрессе и достижении поставленных целей.",
+                        "Соревновательный дух мотивирует спортсменов преодолевать свои limits и устанавливать новые рекорды. Здоровый образ жизни включает сбалансированное питание, adequate отдых и регулярную физическую активность."
+                    ]
+                };
+
+                this.currentText = '';
+                this.currentPosition = 0;
+                this.startTime = null;
+                this.timer = null;
+                this.errors = 0;
+                this.isTraining = false;
+
+                this.initializeElements();
+                this.setupEventListeners();
+                this.generateText();
+            }
+
+            initializeElements() {
+                this.textDisplay = document.getElementById('textDisplay');
+                this.textInput = document.getElementById('textInput');
+                this.generateBtn = document.getElementById('generateBtn');
+                this.startBtn = document.getElementById('startBtn');
+                this.resetBtn = document.getElementById('resetBtn');
+                this.topicSelect = document.getElementById('topicSelect');
+                this.difficultySelect = document.getElementById('difficultySelect');
+                
+                this.speedValue = document.getElementById('speedValue');
+                this.accuracyValue = document.getElementById('accuracyValue');
+                this.timeValue = document.getElementById('timeValue');
+                this.errorsValue = document.getElementById('errorsValue');
+                
+                this.progressBar = document.getElementById('progressBar');
+                this.learnedKeys = document.getElementById('learnedKeys');
+                
+                this.keys = document.querySelectorAll('.key');
+            }
+
+            setupEventListeners() {
+                this.generateBtn.addEventListener('click', () => this.generateText());
+                this.startBtn.addEventListener('click', () => this.startTraining());
+                this.resetBtn.addEventListener('click', () => this.resetTraining());
+                
+                this.textInput.addEventListener('input', (e) => this.handleInput(e));
+                this.textInput.addEventListener('keydown', (e) => this.highlightKey(e.key.toLowerCase()));
+                this.textInput.addEventListener('keyup', () => this.removeHighlight());
+                
+                document.addEventListener('keydown', (e) => this.highlightKey(e.key.toLowerCase()));
+                document.addEventListener('keyup', () => this.removeHighlight());
+            }
+
+            getRandomText(topic) {
+                const topicTexts = this.texts[topic] || this.texts.technology;
+                return topicTexts[Math.floor(Math.random() * topicTexts.length)];
+            }
+
+            generateText() {
+                const topic = this.topicSelect.value === 'random' ? 
+                    Object.keys(this.texts)[Math.floor(Math.random() * Object.keys(this.texts).length)] : 
+                    this.topicSelect.value;
+                
+                this.currentText = this.getRandomText(topic);
+                this.currentPosition = 0;
+                this.updateTextDisplay();
+                this.textInput.value = '';
+                this.resetStats();
+            }
+
+            updateTextDisplay() {
+                let displayHTML = '';
+                
+                for (let i = 0; i < this.currentText.length; i++) {
+                    let char = this.currentText[i];
+                    
+                    if (i === this.currentPosition) {
+                        displayHTML += `<span class="current-char">${char}</span>`;
+                    } else if (i < this.currentPosition) {
+                        const inputChar = this.textInput.value[i];
+                        const className = char === inputChar ? 'correct' : 'incorrect';
+                        displayHTML += `<span class="${className}">${char}</span>`;
+                    } else {
+                        displayHTML += char;
+                    }
+                }
+                
+                this.textDisplay.innerHTML = displayHTML;
+            }
+
+            startTraining() {
+                if (!this.currentText) {
+                    this.generateText();
+                }
+                
+                this.isTraining = true;
+                this.textInput.disabled = false;
+                this.textInput.focus();
+                this.startTime = Date.now();
+                this.startTimer();
+                this.startBtn.disabled = true;
+            }
+
+            resetTraining() {
+                this.isTraining = false;
+                this.textInput.disabled = true;
+                this.textInput.value = '';
+                this.currentPosition = 0;
+                this.errors = 0;
+                this.resetStats();
+                clearInterval(this.timer);
+                this.updateTextDisplay();
+                this.startBtn.disabled = false;
+            }
+
+            handleInput(e) {
+                if (!this.isTraining) return;
+
+                const inputText = e.target.value;
+                const currentChar = this.currentText[this.currentPosition];
+
+                if (inputText.length > this.currentPosition) {
+                    // Новый символ введен
+                    if (inputText[this.currentPosition] === currentChar) {
+                        // Правильный символ
+                        this.currentPosition++;
+                    } else {
+                        // Неправильный символ
+                        this.errors++;
+                        this.errorsValue.textContent = this.errors;
+                    }
+                    
+                    this.updateTextDisplay();
+                    this.updateStats();
+                } else if (inputText.length < this.currentPosition) {
+                    // Символ удален (backspace)
+                    this.currentPosition = inputText.length;
+                    this.updateTextDisplay();
+                }
+
+                // Проверка завершения текста
+                if (this.currentPosition >= this.currentText.length) {
+                    this.finishTraining();
+                }
+            }
+
+            updateStats() {
+                const currentTime = Date.now();
+                const elapsedSeconds = (currentTime - this.startTime) / 1000;
+                
+                // Скорость (зн/мин)
+                const speed = Math.round((this.currentPosition / elapsedSeconds) * 60);
+                this.speedValue.textContent = speed;
+                
+                // Точность
+                const totalChars = this.currentPosition + this.errors;
+                const accuracy = totalChars > 0 ? 
+                    Math.round(((this.currentPosition) / totalChars) * 100) : 100;
+                this.accuracyValue.textContent = accuracy + '%';
+                
+                // Время
+                const minutes = Math.floor(elapsedSeconds / 60);
+                const seconds = Math.floor(elapsedSeconds % 60);
+                this.timeValue.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                
+                // Прогресс
+                const progress = (this.currentPosition / this.currentText.length) * 100;
+                this.progressBar.style.width = progress + '%';
+            }
+
+            startTimer() {
+                this.timer = setInterval(() => {
+                    this.updateStats();
+                }, 1000);
+            }
+
+            finishTraining() {
+                this.isTraining = false;
+                this.textInput.disabled = true;
+                clearInterval(this.timer);
+                
+                // Показываем результаты
+                setTimeout(() => {
+                    alert(`Тренировка завершена!\nСкорость: ${this.speedValue.textContent} зн/мин\nТочность: ${this.accuracyValue.textContent}\nОшибки: ${this.errors}`);
+                }, 500);
+            }
+
+            resetStats() {
+                this.speedValue.textContent = '0';
+                this.accuracyValue.textContent = '100%';
+                this.timeValue.textContent = '0:00';
+                this.errorsValue.textContent = '0';
+                this.progressBar.style.width = '0%';
+            }
+
+            highlightKey(key) {
+                // Преобразуем специальные клавиши
+                const keyMap = {
+                    ' ': 'space',
+                    'enter': 'enter',
+                    'shift': 'shift',
+                    'capslock': 'caps',
+                    'tab': 'tab'
+                };
+
+                const keyToHighlight = keyMap[key] || key;
+                
+                this.keys.forEach(keyElement => {
+                    if (keyElement.dataset.key === keyToHighlight) {
+                        keyElement.classList.add('active');
+                    }
+                });
+            }
+
+            removeHighlight() {
+                this.keys.forEach(keyElement => {
+                    keyElement.classList.remove('active');
+                });
+            }
+        }
+
+        // Инициализация приложения
+        document.addEventListener('DOMContentLoaded', () => {
+            new TypingTrainer();
+        });
+    </script>
+</body>
+</html>
